@@ -1,0 +1,17 @@
+{
+    "name": "app/pkl",
+    "autoload": {
+        "psr-4": {
+            "App\\Pkl\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Ern-4u",
+            "email": "muh.isairawanto@gmail.com"
+        }
+    ],
+    "require": {
+        "phpoffice/phpspreadsheet": "^5.9"
+    }
+}
