@@ -24,7 +24,7 @@ if (isset($_POST['btn_import'])) {
         $kelamin = $data_excel[$i]['F'];
 
         $sandi= sha1($nik);
-        $peran= 'M';
+        $peran= 'D';
         $pin = 2222;
 
         if (empty($nik) || empty($nama) ||empty($kontak) ||empty($email) || empty($kelamin)) {

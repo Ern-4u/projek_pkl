@@ -201,6 +201,7 @@ else {
                       data-nik="<?= $m['nik'] ?>"
                       data-kode_jurusan="<?= $m['kode_jurusan'] ?>"
                       data-kode_matkul="<?= $m['kode_matkul'] ?>"
+                      data-presentase_nilai="<?= $m['presentase_nilai'] ?>"
                       ><i class="fas fa-edit"></i></button>
                       <a type="button" class="btn btn-danger btn-xs" href="hapus.php?kode_kelas=<?= $m['kode_kelas']?>"><i class="fas fa-trash"></i></a>
                       <a type="button" class="btn btn-success btn-xs" href="../admin_detail_kelas_matkul/?kode_kelas=<?= $m['kode_kelas']?>"><i class="fas fa-eye"></i></a>
@@ -296,6 +297,10 @@ else {
                     <?php }?>
                   </select>
                 </div>
+                <div class="form-group">
+                  <label for="presentase_nilai">Masukan Presentase Nilai</label>
+                  <input type="number" class="form-control" name="presentase_nilai" placeholder="Masukan Presentase Nilai Kehadiran">
+                </div>
                 
                 <div class="modal-footer justify-content-between">
                 <button type="button" class="btn btn-default" data-dismiss="modal">Tutup</button>
@@ -374,6 +379,10 @@ else {
                     <?php }?>
                   </select>
                 </div>
+                <div class="form-group">
+                  <label for="presentase_nilai">Masukan Presentase Nilai</label>
+                  <input type="number" class="form-control" name="presentase_nilai" placeholder="Masukan Presentase Nilai Kehadiran">
+                </div>
                 
                 <div class="modal-footer justify-content-between">
                 <button type="button" class="btn btn-default" data-dismiss="modal">Tutup</button>
@@ -451,6 +460,7 @@ else {
    var nik = $(e.relatedTarget).data('nik');
    var kode_matkul = $(e.relatedTarget).data('kode_matkul');
    var kode_jurusan = $(e.relatedTarget).data('kode_jurusan');
+   var presentase_nilai = $(e.relatedTarget).data('presentase_nilai');
 
  
 
@@ -460,6 +470,7 @@ else {
   $(e.currentTarget).find('select[name="nik"]').val(nik);
   $(e.currentTarget).find('select[name="kode_matkul"]').val(kode_matkul);
   $(e.currentTarget).find('select[name="kode_jurusan"]').val(kode_jurusan);
+  $(e.currentTarget).find('input[name="presentase_nilai"]').val(presentase_nilai);
    
    });
  

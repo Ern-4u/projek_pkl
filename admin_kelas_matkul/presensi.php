@@ -116,6 +116,7 @@ else {
             <div class="card card-primary">
                 <div class="card-header">
                     <?php $kode_kelas = @$_GET['kode_kelas'];
+                    $id_pertemuan = @$_GET['id'];
                     $query_kelas = mysqli_query($conn, "SELECT kelas.*,akademik.tahun, akademik.semester,dosen.nama,dosen.kelamin,dosen.foto, jurusan.nama_jurusan, matkul.nama_matkul
                       FROM kelas 
                       LEFT JOIN akademik ON kelas.kode_akd = akademik.kode_akd
@@ -125,12 +126,23 @@ else {
                       where kelas.kode_kelas = '$kode_kelas'
                       ") or die(mysqli_error($conn));
                     $data_kelas = mysqli_fetch_array($query_kelas);
+
+                    $detail_presensi = mysqli_query($conn, "SELECT presensi.*  ,mahasiswa.nama, pertemuan.status
+                                FROM presensi
+                                LEFT JOIN mahasiswa ON presensi.nim = mahasiswa.nim
+                                LEFT JOIN pertemuan ON presensi.id_pertemuan = pertemuan.id_pertemuan
+                                WHERE presensi.id_pertemuan ='$id_pertemuan' 
+                                ") or die(mysqli_error($conn));
+
+                    $detail_pertemuan = mysqli_query($conn, "SELECT * FROM pertemuan WHERE id_pertemuan='$id_pertemuan'")or die(mysqli_error($conn));
+
+                    
                     ?>
                     <h3 class="card-title">Kelas Mata Kuliah <?= $kode_kelas ?></h3>
                 </div>
                 <div class="card-body">
                     <div class="row">
-                        <div class="col-lg-3 mb-3">            
+                        <div class="col-lg-3 mb-3 text-center">            
                                 <?php
                                 if ($data_kelas['foto'] == '') {    
                                     if ($data_kelas['kelamin'] == 'L') { ?>
@@ -141,7 +153,19 @@ else {
                                 } else { ?>
                                         <img src="../assets/foto_mahasiswa/<?=$data_kelas['foto'] ?>" alt="foto_dosen" class="img-fluid w-175" >
                                 <?php }
-                                ?>
+                                 $dt_status = mysqli_fetch_array($detail_pertemuan);
+                                    if ($dt_status) { 
+                                        if ($dt_status['status'] == 0) { ?> 
+                                            <a href="edit_status_pertemuan.php?id=<?= $dt_status['id_pertemuan'] ?>&aksi=0&kode_kelas=<?= $dt_status['kode_kelas'] ?>" class="btn btn-danger w-100" onclick="return confirm('Apakah Yakin Anda mengaktifkan Kelas ini?')">Kelas Non-Aktif</a>
+                                        <?php } else { ?>
+                                            <a href="edit_status_pertemuan.php?id=<?= $dt_status['id_pertemuan'] ?>&aksi=1&kode_kelas=<?= $dt_status['kode_kelas'] ?>" class="btn btn-success w-100" onclick="return confirm('Apakah Yakin Anda non-aktifkan Kelas ini?')">Kelas Aktif</a>
+                                        <?php }
+                                    } else {
+
+                                        echo "<button class='btn btn-secondary w-100' disabled>Data Pertemuan Tidak Ditemukan</button>";
+                                    }
+                                    ?>
+                              
                         </div>
                         <div class="col-lg-6 mb-3">
                           <table class="table table-sm table-borderless">
@@ -177,7 +201,7 @@ else {
                             </tr>
                           </table>
                         </div>
-                        <div class="col-lg-3 mb-3">
+                        <div class="col-lg-3 mb-3 text-center">
                           <?php
                           include('../assets/phpqrcode/qrlib.php');
                           
@@ -191,7 +215,50 @@ else {
                           
                           // displaying
                             ?>
-                            <img src="<?= $alamat_qr ?>" alt="qr_presensi" class="img-fluid mb-2" style="width: 250px;">
+                          <img src="<?= $alamat_qr ?>" alt="qr_presensi" class="img-fluid mb-2" style="width: 250px;">
+                          <!-- Display the countdown timer in an element -->
+                          <?php
+                                mysqli_data_seek($detail_pertemuan, 0);
+                                $dta_status = mysqli_fetch_array($detail_pertemuan);
+                                $dta_status = $dta_status['status'];
+
+                                ?>
+
+                                <!-- Tampilan HTML -->
+                                <p class="">Status Kelas Saat Ini: <span id="status_text"><?= ($dta_status == 0) ? 'Non-Aktif' : 'Aktif' ?></span></p>
+
+                                <?php if($dta_status == '1') { 
+                                  $waktu_selesai_js = date('Y-m-d H:i:s', strtotime('+10 minute'))
+                                  ?>
+                                    <p>Waktu Tersisa: <span id="demo">Menghitung...</span></p>
+
+                                    <script>
+                                    // Ambil waktu selesai dari database via PHP
+                                    var countDownDate = new Date("<?= $waktu_selesai_js ?>").getTime();
+
+                                    var x = setInterval(function() {
+                                        var now = new Date().getTime();
+                                        var distance = countDownDate - now;
+
+                                        var hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                                        var minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                                        var seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                                        document.getElementById("demo").innerHTML = hours + "h " + minutes + "m " + seconds + "s ";
+
+                                        // JIKA WAKTU HABIS
+                                        if (distance < 0) {
+                                            clearInterval(x);
+                                            document.getElementById("demo").innerHTML = "EXPIRED";
+                                            document.getElementById("status_text").innerHTML = "Non-Aktif"; // Ubah teks di layar
+                                            
+                                            // Panggil file PHP di background untuk update database otomatis
+                                            fetch("update_status_otomatis.php?id=<?= $id_pertemuan ?>")
+                                                .then(response => console.log("Status berhasil diupdate ke Non-Aktif di database"));
+                                        }
+                                    }, 1000);
+                                    </script>
+                                <?php } ?>
                         </div>
                     </div>
                     <div class="row">
@@ -207,30 +274,41 @@ else {
                                 <thead>
                                 <tr>
                                   <th width="5%">No</th>
-                                  <th>Kode Kelas</th>
-                                  <th>Nama Kelas</th>
-                                  <th>Mahasiswa</th>
-                                  <th>Aksi</th>
+                                  <th>Nama Mahasiswa</th>
+                                  <th class="text-center">Status Kehadiran</th>
+                                  <th class="text-center">Aksi</th>
                                 </tr>
                                 </thead>
                                 <tbody>
                                   <?php
                                 
-                                $detail_kelas = mysqli_query($conn, "SELECT detail_kelas.* , kelas.nama_kelas ,mahasiswa.nama
-                                FROM detail_kelas
-                                LEFT JOIN kelas ON detail_kelas.kode_kelas = kelas.kode_kelas
-                                LEFT JOIN mahasiswa ON detail_kelas.nim = mahasiswa.nim
-                                WHERE detail_kelas.kode_kelas ='$kode_kelas' 
-                                ") or die(mysqli_error($conn));
+                                
                                 $no = 1; 
-                                while ($m =mysqli_fetch_array($detail_kelas)) { ?>
+                                while ($m =mysqli_fetch_array($detail_presensi)) { ?>
                                   <tr>
                                     <td><?=  $no++ ; ?></td>
-                                    <td><?= $m['kode_kelas']; ?></td>
-                                    <td><?= $m['nama_kelas']; ?></td>
-                                    <td><?= $m['nama'] ?> - <?= $m['nim'] ?> </td>
-                                    <td>
-                                    <a type="button" class="btn btn-danger btn-xs" href="hapus.php?id=<?= $m['id']?>&kode_kelas=<?= $m['kode_kelas'] ?>"><i class="fas fa-trash"></i></a>
+                                    <td><?= $m['nama'] ?> - <?= $m['nim']; ?> </td>
+                                    <td class="text-center" ><?php if ($m['status_kehadiran'] == 'A') {
+                                      echo '<span class="badge badge-danger">Alpha</span>';
+                                    }  elseif ($m['status_kehadiran']== 'I'){
+                                      echo '<span class="badge badge-primary">Izin</span>';
+                                    } elseif ($m['status_kehadiran']== 'S')  {
+                                      echo '<span class="badge badge-warning">Sakit</span>';
+                                    } elseif ($m['status_kehadiran']=='H') {
+                                      echo '<span class="badge badge-success">Hadir</span>';
+                                    } else {
+                                      echo 'tidak ada kehadiran';
+                                    }
+                                    
+                                    ?></td>
+                                    <td class="text-center">
+                                      <button class="btn btn-warning btn-xs" type="button"
+                                              data-toggle="modal"
+                                              data-target="#modal-status"
+                                              data-id_presensi="<?= $m['id_presensi'] ?>"
+                                              data-status="<?= $m['status_kehadiran'] ?>">
+                                        Edit Kehadiran
+                                      </button>    
                                     </td>
                                   </tr>
                                   <?php } ?>
@@ -251,6 +329,61 @@ else {
   </div>
   <!-- /.content-wrapper -->
 
+  <!-- modal Status -->
+      <div class="modal fade" id="modal-status">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h4 class="modal-title">Edit Data Kehadiran Mahasiswa</h4>
+              <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+              </button>
+            </div>
+            <div class="modal-body">
+              <form action="" method="post">
+                <input type="hidden" name="id_presensi" id="">
+                <div class="form-group">
+                    <label for="status">Status Pertemuan</label>
+                    <select name="status" id="status" class="form-control">
+                        <option value="">-- Masukan Status Kehadiran --</option>
+                        <option value="A">Alpha</option>
+                        <option value="I">Izin</option>
+                        <option value="S">Sakit</option>
+                        <option value="H">Hadir</option>
+                    </select>
+                </div>
+                
+                <div class="modal-footer justify-content-between">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Tutup</button>
+                <button type="submit" name="btn_status" class="btn btn-primary">Simpan</button>
+              </div>
+              </form>
+            </div>
+          </div>
+          <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+      </div>
+      <!-- /.modal Edit -->
+
+      <?php 
+      if (isset($_POST['btn_status'])) {
+            $id_presensi = trim(mysqli_real_escape_string($conn, $_POST['id_presensi']));
+            $status = trim(mysqli_real_escape_string($conn, $_POST['status']));
+
+            $query = "UPDATE presensi SET status_kehadiran='$status'  WHERE id_presensi='$id_presensi'";
+            $result = mysqli_query($conn, $query);
+            if ($result) {
+              echo '<script> alert("Status Berhasil Di Edit"); 
+              window.location.href="presensi.php?id='.$id_pertemuan.'&kode_kelas='.$kode_kelas.'" </script>';
+            } else {
+              echo '<script> alert("Status GAGAL Di Edit !!!!!"); 
+              window.location.href="presensi.php?id='.$id_pertemuan.'&kode_kelas='.$kode_kelas.'" </script>';
+            }
+      }
+
+      ?>
+
   <!-- Control Sidebar -->
   <aside class="control-sidebar control-sidebar-dark">
     <!-- Control sidebar content goes here -->
@@ -262,11 +395,29 @@ else {
 </div>
 <!-- ./wrapper -->
 
+
+
 <!-- REQUIRED SCRIPTS -->
 
 <!-- jQuery -->
 <?php include '../script.php'; ?>
+
 </body>
+
+<script type="text/javascript">
+   $('#modal-status').on('show.bs.modal', function(e) {
+
+   var id_presensi = $(e.relatedTarget).data('id_presensi');
+   var status = $(e.relatedTarget).data('status');
+   
+   $(e.currentTarget).find('input[name="id_presensi"]').val(id_presensi);
+   $(e.currentTarget).find('select[name="status"]').val(status);
+ 
+   });
+ 
+</script>
+
+
 </html>
 <?php
 }

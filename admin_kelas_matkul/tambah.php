@@ -13,6 +13,7 @@ if (isset($_POST['btn_tambah'])) {
     $kode_jurusan = trim(mysqli_real_escape_string($conn, $_POST['kode_jurusan']));
     $nik = trim(mysqli_real_escape_string($conn, $_POST['nik']));
     $kode_matkul = trim(mysqli_real_escape_string($conn, $_POST['kode_matkul']));
+    $presentase_nilai = trim(mysqli_real_escape_string($conn, $_POST['presentase_nilai']));
 
 
     $cek_kode_kelas = mysqli_query($conn, "SELECT kode_kelas FROM kelas WHERE kode_kelas = '$kode_kelas'") or die (mysqli_error($conn));
@@ -40,9 +41,9 @@ if (isset($_POST['btn_tambah'])) {
         } else {
             
             $query_simpan = mysqli_query($conn, "INSERT INTO kelas 
-            (kode_kelas, nama_kelas, kode_akd, kode_jurusan, nik, kode_matkul) 
+            (kode_kelas, nama_kelas, kode_akd, kode_jurusan, nik, kode_matkul, presentase_nilai) 
             VALUES 
-            ('$kode_kelas', '$nama_kelas', '$kode_akd', '$kode_jurusan', '$nik', '$kode_matkul')
+            ('$kode_kelas', '$nama_kelas', '$kode_akd', '$kode_jurusan', '$nik', '$kode_matkul', '$presentase_nilai')
             ") or die (mysqli_error($conn)) ;
 
              if ($query_simpan) {

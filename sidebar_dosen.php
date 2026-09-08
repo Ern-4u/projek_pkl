@@ -3,7 +3,7 @@
           <!-- Add icons to the links using the .nav-icon class
                with font-awesome or any other icon font library -->
           <li class="nav-item">
-            <a href="../home_admin" class="nav-link <?=  ($hal == "beranda_dosen") ? "active" : "" ?>">
+            <a href="../home_dosen" class="nav-link <?=  ($hal == "beranda_dosen") ? "active" : "" ?>">
               <i class="nav-icon fas fa-tachometer-alt"></i>
               <p>
                 Beranda
@@ -19,7 +19,14 @@
               </p>
             </a>
           </li>
-
+          <li class="nav-item">
+            <a href="../dosen_kelas_matkul" class="nav-link <?=  ($hal == "kelas_matkul") ? "active" : "" ?>">
+              <i class="nav-icon fas fa-home"></i>
+              <p>
+                Kelas Matkul
+              </p>
+            </a>
+          </li>
           <li class="nav-item">
             <a href="../logout.php" class="nav-link">
               <i class="nav-icon fas fa-sign-out-alt"></i>

@@ -28,7 +28,7 @@ else {
             LEFT JOIN matkul ON kelas.kode_matkul = matkul.kode_matkul
             where kelas.kode_kelas = '$kode_kelas'
             ") or die(mysqli_error($conn));
-  $dt = mysqli_fetch_array($query_kelas)
+  $dt = mysqli_fetch_array($query_kelas);
 
   ?>
 
@@ -181,9 +181,8 @@ else {
                   <thead>
                   <tr>
                     <th width="5%">No</th>
-                    <th>Kode Kelas</th>
-                    <th>Nama Kelas</th>
                     <th>Mahasiswa</th>
+                    <th>Nilai Kehadiran</th>
                     <th>Aksi</th>
                   </tr>
                   </thead>
@@ -200,9 +199,8 @@ else {
                   while ($m =mysqli_fetch_array($detail_kelas)) { ?>
                     <tr>
                       <td><?=  $no++ ; ?></td>
-                      <td><?= $m['kode_kelas']; ?></td>
-                      <td><?= $m['nama_kelas']; ?></td>
                       <td><?= $m['nama'] ?> - <?= $m['nim'] ?> </td>
+                      <td> 0 </td>
                       <td>
                       <a type="button" class="btn btn-danger btn-xs" href="hapus.php?id=<?= $m['id']?>&kode_kelas=<?= $m['kode_kelas'] ?>"><i class="fas fa-trash"></i></a>
                       </td>

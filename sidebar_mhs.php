@@ -3,7 +3,7 @@
           <!-- Add icons to the links using the .nav-icon class
                with font-awesome or any other icon font library -->
           <li class="nav-item">
-            <a href="../home_admin" class="nav-link <?=  ($hal == "beranda_mhs") ? "active" : "" ?>">
+            <a href="../home_mahasiswa" class="nav-link <?=  ($hal == "beranda_mhs") ? "active" : "" ?>">
               <i class="nav-icon fas fa-tachometer-alt"></i>
               <p>
                 Beranda
@@ -11,7 +11,15 @@
             </a>
           </li>
           <li class="nav-item">
-            <a href="../admin_ganti_password" class="nav-link <?= ($hal == "ganti_password") ? "active" : "" ?>">
+            <a href="../mhs_presensi" class="nav-link <?=  ($hal == "presensi") ? "active" : "" ?>">
+              <i class="nav-icon fas fa-qrcode"></i>
+              <p>
+                Beranda
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="../mhs_ganti_password" class="nav-link <?= ($hal == "ganti_password") ? "active" : "" ?>">
               <i class="nav-icon fas fa-lock"></i>
               <p>
                 Ganti Password

@@ -173,7 +173,8 @@ else {
           </div>
           <div class="card-body">
             <button class="btn btn-primary mb-3"  data-toggle="modal" data-target="#modal-tambah"><i class="fas fa-plus"></i>Tambah Pertemuan</button>
-                <table id="example1" class="table table-bordered table-striped">
+            <a href="nilai_pdf.php?kode_kelas=<?= $kode_kelas ?>">Import Nilai PDF</a> 
+            <table id="example1" class="table table-bordered table-striped">
                   <thead>
                   <tr>
                     <th width="5%">No</th>
@@ -207,12 +208,10 @@ else {
                       <button class="btn btn-primary btn-xs"  data-toggle="modal" data-target="#modal-edit"
                       data-id_pertemuan="<?= $m['id_pertemuan'] ?>"
                       data-kode_kelas="<?= $m['kode_kelas'] ?>"
-                      data-pertemuan_ke="<?= $m['pertemuan_ke'] ?>"
-                      data-tanggal="<?= $m['tanggal'] ?>"
                       data-judul_pertemuan="<?= $m['judul_pertemuan'] ?>"
-                      data-status="<?= $m['status'] ?>"
                       ><i class="fas fa-edit"></i></button>
                       <a type="button" class="btn btn-warning btn-xs" href="presensi.php?id=<?= $m['id_pertemuan']?>&kode_kelas=<?= $m['kode_kelas'] ?>"><i class="bi bi-qr-code"></i></a>
+                      <a type="button" class="btn btn-info btn-xs" href="pdf_presensi.php?id=<?= $m['id_pertemuan']?>&kode_kelas=<?= $m['kode_kelas'] ?>" target="_blank"><i class="bi bi-file-earmark-pdf-fill"></i></a>
                       </td>
                     </tr>
                      <?php } ?>
@@ -247,18 +246,6 @@ else {
                     <label for="judul_pertemuan">Judul Pertemuan</label>
                     <input type="text" name="judul_pertemuan" class="form-control" id="judul_pertemuan" placeholder="Masukan Judul Pertemuan" required>
                 </div>
-                <div class="form-group">
-                    <label for="tanggal">Tanggal Pertemuan</label>
-                    <input type="date" name="tanggal" class="form-control" id="tanggal" placeholder="Masukan Tanggal Pertemuan" required>
-                </div>
-                <div class="form-group">
-                    <label for="status">Status Pertemuan</label>
-                    <select name="status" id="status" class="form-control">
-                        <option value="">-- Masukan Status Pertemuan --</option>
-                        <option value="1">Aktif</option>
-                        <option value="0">Non-Aktif</option>
-                    </select>
-                </div>
                 
                 <div class="modal-footer justify-content-between">
                 <button type="button" class="btn btn-default" data-dismiss="modal">Tutup</button>
@@ -278,16 +265,10 @@ else {
             
             $kode_kelas = trim(mysqli_real_escape_string($conn, $_POST['kode_kelas']));
             $judul_pertemuan = trim(mysqli_real_escape_string($conn, $_POST['judul_pertemuan']));
-            $tanggal = trim(mysqli_real_escape_string($conn, $_POST['tanggal']));
-            $status = trim(mysqli_real_escape_string($conn, $_POST['status']));
-
             $tanggal_sekarang = Date('Y-m-d');
+            $status = '0';
 
-            if ($tanggal_sekarang > $tanggal) {?>
-                    <script> alert("Data Berhasil Di Tambah"); 
-                    window.location.href="pertemuan.php?kode_kelas=<?= $kode_kelas ?>" </script> <?php
-            }
-
+            
             $pertemuan_ke = 1;
             $cek_total_pertemuan = mysqli_query($conn, "SELECT max(pertemuan_ke) as pertemuan FROM pertemuan WHERE kode_kelas ='$kode_kelas'")or die(mysqli_error($conn));
             $data_pertemuan = mysqli_fetch_array($cek_total_pertemuan);
@@ -297,21 +278,40 @@ else {
                                 
             $query_simpan = mysqli_query($conn, "INSERT INTO pertemuan  
             VALUES 
-            (null,'$kode_kelas','$tanggal','$judul_pertemuan','$status','$pertemuan_ke')") or die (mysqli_error($conn)) ;
-
-                if ($query_simpan) { ?>
+            (null,'$kode_kelas','$tanggal_sekarang','$judul_pertemuan','$status','$pertemuan_ke')") or die (mysqli_error($conn)) ;
+            $id_pertemuan = mysqli_insert_id($conn);
+            $query_ambil_mhs = mysqli_query($conn, "SELECT nim FROM detail_kelas WHERE kode_kelas = '$kode_kelas'")or die(mysqli_error($conn));
+            $status_default = 'A';
+            
+            if (mysqli_num_rows($query_ambil_mhs) > 0) {
+            while ($data_mhs = mysqli_fetch_array($query_ambil_mhs)) {
+                $nim = $data_mhs['nim'];
+                $query_simpan_mhs = mysqli_query($conn, "INSERT INTO presensi VALUES (null, '$id_pertemuan','$nim','$status_default')")or die(mysqli_error($conn));
+              }
+            }
+            if ($query_simpan) { ?>
                     <script> alert("Data Berhasil Di Tambah"); 
                     window.location.href="pertemuan.php?kode_kelas=<?= $kode_kelas ?>" </script> <?php ;
                 } else {
                     ?> <script> alert("Data GAGAL Di Ditambah !!!!!"); 
                     window.location.href="pertemuan.php?kode_kelas=<?= $kode_kelas  ?>" </script> <?php ;
-                }
-            
+                }                          
             } else {
             $pertemuan_ke += $pertemuan_terakir;
             $query_simpan = mysqli_query($conn, "INSERT INTO pertemuan  
             VALUES 
-            (null,'$kode_kelas','$tanggal','$judul_pertemuan','$status','$pertemuan_ke')") or die (mysqli_error($conn)) ;
+            (null,'$kode_kelas','$tanggal_sekarang','$judul_pertemuan','$status','$pertemuan_ke')") or die (mysqli_error($conn)) ;
+            $id_pertemuan = mysqli_insert_id($conn);
+            $query_ambil_mhs = mysqli_query($conn, "SELECT nim FROM detail_kelas WHERE kode_kelas = '$kode_kelas'")or die(mysqli_error($conn));
+            $status_default = 'A';
+            
+
+            if (mysqli_num_rows($query_ambil_mhs) > 0) {
+            while ($data_mhs = mysqli_fetch_array($query_ambil_mhs)) {
+                $nim = $data_mhs['nim'];
+                $query_simpan_mhs = mysqli_query($conn, "INSERT INTO presensi VALUES (null, '$id_pertemuan','$nim','$status_default')")or die(mysqli_error($conn));
+              }
+            }
 
                 if ($query_simpan) { ?>
                     <script> alert("Data Berhasil Di Tambah"); 
@@ -341,24 +341,8 @@ else {
                 <input type="hidden" name="id_pertemuan" id="">
                 <input type="hidden" name="kode_kelas"class="form-control" id="kode_kelas" placeholder="Masukan Nama Kelas" readonly required>
                 <div class="form-group">
-                    <label for="pertemuan_ke">Pertemuan Ke</label>
-                    <input type="text" name="pertemuan_ke" class="form-control" id="pertemuan_ke" placeholder="Pertemuan ke?" required>
-                </div>
-                <div class="form-group">
                     <label for="judul_pertemuan">Judul Pertemuan</label>
                     <input type="text" name="judul_pertemuan" class="form-control" id="judul_pertemuan" placeholder="Masukan Judul Pertemuan" required>
-                </div>
-                <div class="form-group">
-                    <label for="tanggal">Tanggal Pertemuan</label>
-                    <input type="date" name="tanggal" class="form-control" id="tanggal" placeholder="Masukan Tanggal Pertemuan" required>
-                </div>
-                <div class="form-group">
-                    <label for="status">Status Pertemuan</label>
-                    <select name="status" id="status" class="form-control">
-                        <option value="">-- Masukan Status Pertemuan --</option>
-                        <option value="1">Aktif</option>
-                        <option value="0">Non-Aktif</option>
-                    </select>
                 </div>
                 
                 <div class="modal-footer justify-content-between">
@@ -378,15 +362,9 @@ else {
       if (isset($_POST['btn_edit'])) {
             $id_pertemuan = trim(mysqli_real_escape_string($conn, $_POST['id_pertemuan']));
             $kode_kelas = trim(mysqli_real_escape_string($conn, $_POST['kode_kelas']));
-            $pertemuan_ke = trim(mysqli_real_escape_string($conn, $_POST['pertemuan_ke']));
             $judul_pertemuan = trim(mysqli_real_escape_string($conn, $_POST['judul_pertemuan']));
-            $tanggal = trim(mysqli_real_escape_string($conn, $_POST['tanggal']));
-            $status = trim(mysqli_real_escape_string($conn, $_POST['status']));
-
-                
-                
-                    
-                    $query = "UPDATE pertemuan SET kode_kelas='$kode_kelas', judul_pertemuan ='$judul_pertemuan', tanggal='$tanggal', status='$status', pertemuan_ke='$pertemuan_ke'  WHERE id_pertemuan='$id_pertemuan'";
+           
+                    $query = "UPDATE pertemuan SET judul_pertemuan ='$judul_pertemuan'  WHERE id_pertemuan='$id_pertemuan'";
                     $result = mysqli_query($conn, $query);
 
                     if ($result) {
