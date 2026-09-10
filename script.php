@@ -22,6 +22,9 @@
 <script src="../assets/AdminLTE/plugins/datatables-buttons/js/buttons.print.min.js"></script>
 <script src="../assets/AdminLTE/plugins/datatables-buttons/js/buttons.colVis.min.js"></script>
 
+<script src="html5-qrcode.min.js"></script>
+
+
 <script>
   $(function () {
     $("#example1").DataTable({

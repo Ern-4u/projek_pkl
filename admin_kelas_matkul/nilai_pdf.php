@@ -116,7 +116,11 @@ $query_matkul = mysqli_query($conn,"SELECT nama_matkul FROM matkul WHERE kode_ma
 $data_matkul = mysqli_fetch_array($query_matkul);
 $pdf->Cell(45, 7, 'MATA KULIAH', 0, 0, 'L');
 $pdf->Cell(8, 7, ':', 0, 0, 'C');
-$pdf->Cell(60, 7, $data_matkul['nama_matkul'], 0, 1, 'L');
+$pdf->Cell(60, 7, $data_matkul['nama_matkul'], 0, 0, 'L');
+
+$pdf->Cell(45, 7, 'PRESENTASE NILAI', 0, 0, 'L');
+$pdf->Cell(8, 7, ':', 0, 0, 'C');
+$pdf->Cell(60, 7, $max_nilai.'%', 0, 1, 'L');
 
 $pdf->Ln(8);
     // AMBIL PERTEMUAN BERDASARKAN KELAS

@@ -127,13 +127,7 @@ else {
                       ") or die(mysqli_error($conn));
                     $data_kelas = mysqli_fetch_array($query_kelas);
 
-                    $detail_presensi = mysqli_query($conn, "SELECT presensi.*  ,mahasiswa.nama, pertemuan.status
-                                FROM presensi
-                                LEFT JOIN mahasiswa ON presensi.nim = mahasiswa.nim
-                                LEFT JOIN pertemuan ON presensi.id_pertemuan = pertemuan.id_pertemuan
-                                WHERE presensi.id_pertemuan ='$id_pertemuan' 
-                                ") or die(mysqli_error($conn));
-
+                    
                     $detail_pertemuan = mysqli_query($conn, "SELECT * FROM pertemuan WHERE id_pertemuan='$id_pertemuan'")or die(mysqli_error($conn));
 
                     
@@ -205,8 +199,8 @@ else {
                           <?php
                           include('../assets/phpqrcode/qrlib.php');
                           
-                          $isi_qr =$kode_kelas;
-                          $fileName = 'QR-presensi-'.$kode_kelas.'-'.round(microtime(true)).'png';
+                          $isi_qr =$id_pertemuan;
+                          $fileName = 'QR-presensi-'.$id_pertemuan.'-'.round(microtime(true)).'png';
                           
                           $alamat_tujuan = 'qr/';
                           $alamat_qr = $alamat_tujuan.$fileName;
@@ -269,51 +263,8 @@ else {
                             Data Presensi mahasiswa
                           </h3>
                         </div>
-                        <div class="card-body">
-                              <table id="example1" class="table table-bordered table-striped">
-                                <thead>
-                                <tr>
-                                  <th width="5%">No</th>
-                                  <th>Nama Mahasiswa</th>
-                                  <th class="text-center">Status Kehadiran</th>
-                                  <th class="text-center">Aksi</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                  <?php
-                                
-                                
-                                $no = 1; 
-                                while ($m =mysqli_fetch_array($detail_presensi)) { ?>
-                                  <tr>
-                                    <td><?=  $no++ ; ?></td>
-                                    <td><?= $m['nama'] ?> - <?= $m['nim']; ?> </td>
-                                    <td class="text-center" ><?php if ($m['status_kehadiran'] == 'A') {
-                                      echo '<span class="badge badge-danger">Alpha</span>';
-                                    }  elseif ($m['status_kehadiran']== 'I'){
-                                      echo '<span class="badge badge-primary">Izin</span>';
-                                    } elseif ($m['status_kehadiran']== 'S')  {
-                                      echo '<span class="badge badge-warning">Sakit</span>';
-                                    } elseif ($m['status_kehadiran']=='H') {
-                                      echo '<span class="badge badge-success">Hadir</span>';
-                                    } else {
-                                      echo 'tidak ada kehadiran';
-                                    }
-                                    
-                                    ?></td>
-                                    <td class="text-center">
-                                      <button class="btn btn-warning btn-xs" type="button"
-                                              data-toggle="modal"
-                                              data-target="#modal-status"
-                                              data-id_presensi="<?= $m['id_presensi'] ?>"
-                                              data-status="<?= $m['status_kehadiran'] ?>">
-                                        Edit Kehadiran
-                                      </button>    
-                                    </td>
-                                  </tr>
-                                  <?php } ?>
-                                </tbody>
-                              </table>
+                        <div class="card-body" id="presensi">
+                              
                         </div>
                       </div>
                       </div>
@@ -415,6 +366,18 @@ else {
  
    });
  
+</script>
+<script>
+  $(document).ready(function() {
+      
+     function loadPresensi() {
+          $('#presensi').load('tbl_presensi.php?kode_kelas=<?= $kode_kelas ?>&id=<?= $id_pertemuan ?>');
+      }
+
+      loadPresensi();
+      setInterval(loadPresensi, 2000);
+      
+  });
 </script>
 
 

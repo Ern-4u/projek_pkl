@@ -115,11 +115,7 @@ else {
     </div>
     <div class="card-body text-center">
       <!-- Tambahan CSS agar kamera tidak melebar dan terlihat seperti cermin (scaleX) -->
-      <video id="webcam" autoplay playsinline style="width: 100%; max-width: 500px; border-radius: 10px; border: 2px solid #ddd; background-color: #000; transform: scaleX(-1);"></video>
-      <br><br>
-      <button id="start-btn" class="btn btn-primary">
-        <i class="fas fa-camera"></i> Mulai Kamera
-      </button>
+      <div id="reader" style="width: 600px"></div>
     </div>
   </div>
 </div>
@@ -144,29 +140,21 @@ else {
 <!-- jQuery -->
 <?php include '../script.php'; ?>
 </body>
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 
 <script>
-  const video = document.getElementById('webcam');
-  const button = document.getElementById('start-btn');
+ function onScanSuccess(decodedText, decodedResult) {
+  // console.log(`Scan result: ${decodedText}`, decodedResult);
+  window.location.href="../mhs_presensi/proses_resensi.php?id="+decodedText;
+}
 
-  // Fungsi untuk memanggil API Kamera
-  async function startCamera() {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-      video.srcObject = stream;
-      // Sembunyikan tombol setelah kamera berhasil menyala
-      button.style.display = 'none'; 
-    } catch (err) {
-      alert("Gagal mengakses kamera! Pastikan Anda memberikan izin akses kamera di browser.");
-      console.error('Camera access denied:', err);
-    }
-  }
+function onScanError(errorMessage) {
+  //
+}
 
-  // Nyalakan kamera saat tombol diklik
-  button.addEventListener('click', startCamera);
-
-  // Jika ingin kamera otomatis menyala tanpa klik tombol, hapus tanda komentar (//) di bawah ini:
-  // window.addEventListener('load', startCamera);
+const html5QrcodeScanner = new Html5QrcodeScanner(
+  "reader", { fps: 1, qrbox: 250 });
+html5QrcodeScanner.render(onScanSuccess, onScanError);
 </script>
 
 </html>

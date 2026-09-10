@@ -173,7 +173,8 @@ else {
           </div>
           <div class="card-body">
             <button class="btn btn-primary mb-3"  data-toggle="modal" data-target="#modal-tambah"><i class="fas fa-plus"></i>Tambah Pertemuan</button>
-                <table id="example1" class="table table-bordered table-striped">
+            <a href="nilai_pdf.php?kode_kelas=<?= $kode_kelas ?>" class="btn btn-info mb-3"><i class="bi bi-file-earmark-pdf-fill"></i>Import Nilai PDF</a>     
+            <table id="example1" class="table table-bordered table-striped">
                   <thead>
                   <tr>
                     <th width="5%">No</th>

@@ -205,8 +205,8 @@ else {
                           <?php
                           include('../assets/phpqrcode/qrlib.php');
                           
-                          $isi_qr =$kode_kelas;
-                          $fileName = 'QR-presensi-'.$kode_kelas.'-'.round(microtime(true)).'png';
+                          $isi_qr =$id_pertemuan;
+                          $fileName = 'QR-presensi-'.$id_pertemuan.'-'.round(microtime(true)).'png';
                           
                           $alamat_tujuan = 'qr/';
                           $alamat_qr = $alamat_tujuan.$fileName;
