@@ -1,6 +1,3 @@
-<p align="center">
-  <img src="assets/img/logo.png" alt="Logo Sistem Akademik" width="120" onerror="this.src='assets/AdminLTE/dist/img/AdminLTELogo.png'">
-</p>
 
 <h1 align="center">Sistem Informasi Akademik & Presensi Perkuliahan Berbasis QR Code</h1>
 
